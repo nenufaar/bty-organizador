@@ -1,25 +1,316 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { supabase, supabaseConfigurado } from './lib/supabase.ts'
+import {
+  VERSION_LEGAL,
+  guardarConsentimientoPendiente,
+  leerConsentimientoPendiente,
+  limpiarConsentimientoPendiente,
+} from './lib/consent.ts'
+import type { Perfil } from './types.ts'
+import { LoginScreen } from './components/LoginScreen.tsx'
+import { ConsentCheckboxes } from './components/ConsentCheckboxes.tsx'
+import { AppShell } from './components/AppShell.tsx'
+import { LegalModal, type LegalDoc } from './components/LegalModal.tsx'
+
+function extraerNombre(user: User): string {
+  const meta = user.user_metadata as Record<string, unknown> | undefined
+  const raw =
+    (typeof meta?.full_name === 'string' && meta.full_name) ||
+    (typeof meta?.name === 'string' && meta.name) ||
+    ''
+  return raw.trim()
+}
+
+function tieneConsentimientoValido(perfil: Perfil | null): boolean {
+  return Boolean(
+    perfil &&
+      perfil.mayor_de_18 &&
+      perfil.acepto_privacidad_en &&
+      perfil.acepto_transferencia_en,
+  )
+}
+
 export default function App() {
-  return (
-    <main className="welcome-page">
-      <section className="welcome-card">
-        <img
-          src="/bty-logo.png"
-          alt="Logo de Better Than Yesterday"
-          className="welcome-logo"
+  const [cargandoInicial, setCargandoInicial] = useState(supabaseConfigurado)
+  const [cargandoAccion, setCargandoAccion] = useState(false)
+  const [session, setSession] = useState<Session | null>(null)
+  const [perfil, setPerfil] = useState<Perfil | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [legalDoc, setLegalDoc] = useState<LegalDoc | null>(null)
+
+  // Estado para la pantalla de confirmación en caso de entrar sin consentimiento previo guardado
+  const [gateMayor18, setGateMayor18] = useState(false)
+  const [gatePrivacidad, setGatePrivacidad] = useState(false)
+  const [gateTransferencia, setGateTransferencia] = useState(false)
+
+  const cargarOGuardarPerfil = useCallback(async (user: User) => {
+    if (!supabase) return
+    setError(null)
+
+    const { data, error: selectErr } = await supabase
+      .from('perfiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle()
+
+    if (selectErr) {
+      setError(
+        'No se pudo leer tu perfil en la base de datos. Revisá que el archivo schema.sql se haya ejecutado en Supabase.',
+      )
+      setPerfil(null)
+      return
+    }
+
+    const perfilActual = data as Perfil | null
+    const nombreGoogle = extraerNombre(user)
+    const correoGoogle = user.email ?? ''
+
+    if (tieneConsentimientoValido(perfilActual)) {
+      limpiarConsentimientoPendiente()
+      setPerfil(perfilActual)
+      return
+    }
+
+    // Si el usuario marcó las 3 casillas antes de ir a Google, guardamos el consentimiento ahora.
+    const pendiente = leerConsentimientoPendiente()
+    if (pendiente) {
+      const payload = {
+        id: user.id,
+        nombre: perfilActual?.nombre || nombreGoogle,
+        correo: correoGoogle,
+        mayor_de_18: true,
+        acepto_privacidad_en: pendiente.fechaIso,
+        acepto_transferencia_en: pendiente.fechaIso,
+        version_legal: pendiente.versionLegal || VERSION_LEGAL,
+      }
+
+      const { data: saved, error: upsertErr } = await supabase
+        .from('perfiles')
+        .upsert(payload, { onConflict: 'id' })
+        .select('*')
+        .single()
+
+      if (upsertErr) {
+        setError('No se pudo guardar tu consentimiento. Intentá nuevamente.')
+        setPerfil(null)
+        return
+      }
+
+      limpiarConsentimientoPendiente()
+      setPerfil(saved as Perfil)
+      return
+    }
+
+    // Si no tiene consentimiento guardado ni pendiente, se le pedirá antes de entrar.
+    setPerfil(perfilActual)
+  }, [])
+
+  useEffect(() => {
+    if (!supabase) return
+
+    let activo = true
+
+    void supabase.auth.getSession().then(async ({ data, error: sessErr }) => {
+      if (!activo) return
+      if (sessErr) {
+        setError('No se pudo verificar tu sesión.')
+        setCargandoInicial(false)
+        return
+      }
+      setSession(data.session)
+      if (data.session?.user) {
+        await cargarOGuardarPerfil(data.session.user)
+      }
+      if (activo) setCargandoInicial(false)
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        setSession(nextSession)
+        if (!nextSession?.user) {
+          setPerfil(null)
+          setCargandoInicial(false)
+          return
+        }
+        // Evitamos llamadas concurrentes dentro del callback sincronizado.
+        window.setTimeout(() => {
+          void cargarOGuardarPerfil(nextSession.user).finally(() => {
+            if (activo) setCargandoInicial(false)
+          })
+        }, 0)
+      },
+    )
+
+    return () => {
+      activo = false
+      listener.subscription.unsubscribe()
+    }
+  }, [cargarOGuardarPerfil])
+
+  const handleLoginWithGoogle = async () => {
+    if (!supabase) return
+    setError(null)
+    setCargandoAccion(true)
+    guardarConsentimientoPendiente()
+
+    const { error: authErr } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+      },
+    })
+
+    if (authErr) {
+      limpiarConsentimientoPendiente()
+      setError('No se pudo iniciar el ingreso con Google. Probá de nuevo.')
+      setCargandoAccion(false)
+    }
+  }
+
+  const handleConfirmarConsentimiento = async () => {
+    if (!supabase || !session?.user) return
+    setError(null)
+    setCargandoAccion(true)
+
+    const ahora = new Date().toISOString()
+    const payload = {
+      id: session.user.id,
+      nombre: perfil?.nombre || extraerNombre(session.user),
+      correo: session.user.email ?? '',
+      mayor_de_18: true,
+      acepto_privacidad_en: ahora,
+      acepto_transferencia_en: ahora,
+      version_legal: VERSION_LEGAL,
+    }
+
+    const { data, error: upsertErr } = await supabase
+      .from('perfiles')
+      .upsert(payload, { onConflict: 'id' })
+      .select('*')
+      .single()
+
+    setCargandoAccion(false)
+
+    if (upsertErr) {
+      setError('No se pudo guardar tu confirmación. Probá de nuevo.')
+      return
+    }
+
+    limpiarConsentimientoPendiente()
+    setPerfil(data as Perfil)
+  }
+
+  const handleSignOut = async () => {
+    if (!supabase) return
+    limpiarConsentimientoPendiente()
+    setError(null)
+    await supabase.auth.signOut()
+    setSession(null)
+    setPerfil(null)
+    setGateMayor18(false)
+    setGatePrivacidad(false)
+    setGateTransferencia(false)
+  }
+
+  if (cargandoInicial) {
+    return (
+      <main className="welcome-page">
+        <section className="welcome-card">
+          <img
+            src="/bty-logo.png"
+            alt="Logo de Better Than Yesterday"
+            className="welcome-logo"
+          />
+          <p className="welcome-subtitle">Cargando tu cuenta...</p>
+        </section>
+      </main>
+    )
+  }
+
+  if (!session) {
+    return (
+      <>
+        <LoginScreen
+          onLoginWithGoogle={handleLoginWithGoogle}
+          onOpenLegal={setLegalDoc}
+          configurado={supabaseConfigurado}
+          error={error}
+          cargando={cargandoAccion}
         />
-        <h1 className="welcome-title">Better Than Yesterday</h1>
-        <p className="welcome-subtitle">
-          Tu organizador personal para objetivos, tareas diarias y plata en
-          pesos. Simple, privado y en pocos clics.
-        </p>
-        <span className="status-badge">
-          Base lista · Día 1 de 7
-        </span>
-        <p className="welcome-note">
-          Próximo paso: conectar el ingreso con Google, el aviso de privacidad
-          (+18) y tu base de datos privada en Supabase.
-        </p>
-      </section>
-    </main>
+        {legalDoc && (
+          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+        )}
+      </>
+    )
+  }
+
+  if (!tieneConsentimientoValido(perfil)) {
+    const todoListo = gateMayor18 && gatePrivacidad && gateTransferencia
+    return (
+      <>
+        <main className="welcome-page">
+          <section className="welcome-card">
+            <img
+              src="/bty-logo.png"
+              alt="Logo de Better Than Yesterday"
+              className="welcome-logo"
+            />
+            <h1 className="welcome-title">Último paso antes de entrar</h1>
+            <p className="welcome-subtitle">
+              Para proteger tu privacidad, confirmá estos 3 puntos antes de usar
+              BTY.
+            </p>
+
+            <ConsentCheckboxes
+              mayorDe18={gateMayor18}
+              aceptoPrivacidad={gatePrivacidad}
+              aceptoTransferencia={gateTransferencia}
+              onToggleMayorDe18={setGateMayor18}
+              onTogglePrivacidad={setGatePrivacidad}
+              onToggleTransferencia={setGateTransferencia}
+              onOpenLegal={setLegalDoc}
+            />
+
+            {error && <p className="error-box">{error}</p>}
+
+            <div className="gate-actions">
+              <button
+                type="button"
+                className="btn-primary full-width"
+                disabled={!todoListo || cargandoAccion}
+                onClick={() => void handleConfirmarConsentimiento()}
+              >
+                {cargandoAccion ? 'Guardando...' : 'Aceptar y entrar'}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary full-width"
+                onClick={() => void handleSignOut()}
+                disabled={cargandoAccion}
+              >
+                Cancelar y salir
+              </button>
+            </div>
+          </section>
+        </main>
+        {legalDoc && (
+          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+        )}
+      </>
+    )
+  }
+
+  return (
+    <>
+      <AppShell
+        perfil={perfil!}
+        onSignOut={handleSignOut}
+        onOpenLegal={setLegalDoc}
+      />
+      {legalDoc && (
+        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+      )}
+    </>
   )
 }
