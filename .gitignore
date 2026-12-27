@@ -1,0 +1,27 @@
+# Dependencias y archivos generados
+node_modules
+dist
+dist-ssr
+*.tsbuildinfo
+
+# Variables de entorno y contraseñas (NUNCA subir claves reales a GitHub)
+.env
+.env.local
+.env.*.local
+supabasePass.txt
+*pass*.txt
+*clave*.txt
+*secret*
+
+# Registros y sistema operativo
+*.log
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# Documentos locales personales (no hace falta subir los Word al repo público)
+*.docx
