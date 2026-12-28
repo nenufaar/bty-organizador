@@ -8,6 +8,7 @@ interface ConsentCheckboxesProps {
   onTogglePrivacidad: (value: boolean) => void
   onToggleTransferencia: (value: boolean) => void
   onOpenLegal: (doc: LegalDoc) => void
+  variant?: 'light' | 'dark'
 }
 
 export function ConsentCheckboxes({
@@ -18,9 +19,12 @@ export function ConsentCheckboxes({
   onTogglePrivacidad,
   onToggleTransferencia,
   onOpenLegal,
+  variant = 'light',
 }: ConsentCheckboxesProps) {
+  const isDark = variant === 'dark'
+
   return (
-    <div className="consent-list">
+    <div className={`consent-list ${isDark ? 'consent-dark' : ''}`}>
       <label className="consent-item">
         <input
           type="checkbox"
@@ -42,7 +46,7 @@ export function ConsentCheckboxes({
           Acepto la{' '}
           <button
             type="button"
-            className="link-inline"
+            className={`link-inline ${isDark ? 'link-on-dark' : ''}`}
             onClick={(e) => {
               e.preventDefault()
               onOpenLegal('privacidad')
@@ -53,7 +57,7 @@ export function ConsentCheckboxes({
           y los{' '}
           <button
             type="button"
-            className="link-inline"
+            className={`link-inline ${isDark ? 'link-on-dark' : ''}`}
             onClick={(e) => {
               e.preventDefault()
               onOpenLegal('terminos')

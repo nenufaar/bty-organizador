@@ -36,38 +36,257 @@ input {
   font: inherit;
 }
 
-/* ---------- Pantalla de ingreso ---------- */
+/* ---------- Pantalla de ingreso (estilo visual BTY degradado azul) ---------- */
+.login-canvas {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 24px 20px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #d2e4f4 0%,
+    #88b2db 20%,
+    #3574b0 46%,
+    #13518f 76%,
+    #0b3e73 100%
+  );
+  color: #ffffff;
+}
+
+.login-greetings {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto 12px;
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+.login-greeting-row {
+  margin: 4px 0;
+  font-size: clamp(0.95rem, 2.05vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.login-greeting-row.row-0 {
+  color: rgba(16, 62, 112, 0.72);
+}
+
+.login-greeting-row.row-1 {
+  color: rgba(20, 72, 126, 0.56);
+}
+
+.login-greeting-row.row-2 {
+  color: rgba(235, 245, 255, 0.45);
+}
+
+.login-center {
+  width: 100%;
+  max-width: 440px;
+  margin: 12px auto 28px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.login-heading {
+  margin: 0 0 6px;
+  font-size: clamp(1.45rem, 3vw, 1.8rem);
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(10, 40, 74, 0.25);
+}
+
+.login-tagline {
+  margin: 0 0 20px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.login-form-area {
+  background: rgba(9, 43, 82, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  padding: 20px 18px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.login-disclosure {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.login-error {
+  background: rgba(180, 35, 24, 0.9);
+  border: 1px solid rgba(254, 205, 202, 0.7);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  text-align: left;
+  margin: 0 0 12px;
+}
+
+.login-google-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #0e4378;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(7, 30, 58, 0.24);
+  transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.login-google-btn:hover:not(:disabled) {
+  background: #eef5fc;
+  transform: translateY(-1px);
+}
+
+.login-google-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.login-hint {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.login-bottom-bar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+
+.login-logo-white {
+  width: 68px;
+  height: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+.login-legal-center {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.83rem;
+  color: rgba(255, 255, 255, 0.78);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.login-footer-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.83rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.login-footer-link:hover {
+  color: #ffffff;
+}
+
+.login-corner-icons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.corner-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  background: transparent;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.corner-circle:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+}
+
+/* ---------- Contenedores de consentimiento y estado ---------- */
 .welcome-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px 64px;
-  position: relative;
+  padding: 24px 16px;
+  background: linear-gradient(
+    180deg,
+    #d2e4f4 0%,
+    #88b2db 24%,
+    #3574b0 52%,
+    #13518f 80%,
+    #0b3e73 100%
+  );
 }
 
 .welcome-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
   background: var(--bty-surface);
   border: 1px solid var(--bty-border);
   border-radius: 16px;
-  padding: 36px 28px;
+  padding: 34px 26px;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(22, 35, 51, 0.06);
+  box-shadow: 0 14px 36px rgba(9, 34, 64, 0.2);
 }
 
 .welcome-logo {
-  width: 96px;
+  width: 88px;
   height: auto;
   display: block;
-  margin: 0 auto 16px;
+  margin: 0 auto 14px;
 }
 
 .welcome-title {
   margin: 0 0 8px;
-  font-size: 1.55rem;
+  font-size: 1.45rem;
   font-weight: 700;
   color: var(--bty-blue-dark);
   letter-spacing: -0.02em;
@@ -75,19 +294,8 @@ input {
 
 .welcome-subtitle {
   margin: 0 0 18px;
-  font-size: 0.96rem;
+  font-size: 0.95rem;
   color: var(--bty-text-muted);
-}
-
-.disclosure-box {
-  background: var(--bty-blue-soft);
-  border: 1px solid #c9dff5;
-  color: var(--bty-text);
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 0.87rem;
-  text-align: left;
-  margin-bottom: 16px;
 }
 
 .consent-list {
@@ -102,9 +310,13 @@ input {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 0.9rem;
+  font-size: 0.89rem;
   color: var(--bty-text);
   cursor: pointer;
+}
+
+.consent-dark .consent-item {
+  color: rgba(255, 255, 255, 0.95);
 }
 
 .consent-item input[type='checkbox'] {
@@ -114,6 +326,10 @@ input {
   accent-color: var(--bty-blue);
   flex-shrink: 0;
   cursor: pointer;
+}
+
+.consent-dark .consent-item input[type='checkbox'] {
+  accent-color: #ffffff;
 }
 
 .error-box {
@@ -127,60 +343,15 @@ input {
   margin: 0 0 14px;
 }
 
-.btn-google {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: var(--bty-blue);
-  color: #ffffff;
-  border: 1px solid var(--bty-blue);
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 0.98rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, opacity 0.15s ease;
-}
-
-.btn-google:hover:not(:disabled) {
-  background: var(--bty-blue-dark);
-}
-
-.btn-google:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.google-icon {
-  background: #ffffff;
-  border-radius: 50%;
-  padding: 2px;
-  width: 22px;
-  height: 22px;
-}
-
-.hint-text {
-  margin: 10px 0 0;
-  font-size: 0.84rem;
-  color: var(--bty-text-muted);
-}
-
-.welcome-links,
 .panel-footer-links {
   margin-top: 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   font-size: 0.84rem;
   color: var(--bty-text-muted);
   flex-wrap: wrap;
-}
-
-.panel-footer-links {
-  justify-content: flex-start;
 }
 
 .link-inline {
@@ -194,6 +365,10 @@ input {
   text-underline-offset: 2px;
 }
 
+.link-inline.link-on-dark {
+  color: #ffffff;
+}
+
 .link-inline.muted {
   color: var(--bty-text-muted);
   font-weight: 500;
@@ -203,29 +378,8 @@ input {
   color: var(--bty-blue-dark);
 }
 
-.cv-badge {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  background: var(--bty-surface);
-  border: 1px solid var(--bty-border);
-  color: var(--bty-blue-dark);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 0.78rem;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(22, 35, 51, 0.08);
-  transition: border-color 0.15s ease, color 0.15s ease;
-}
-
-.cv-badge:hover {
-  border-color: var(--bty-blue);
-  color: var(--bty-blue);
+.link-inline.link-on-dark:hover {
+  color: #dbeafe;
 }
 
 /* ---------- Botones comunes ---------- */
@@ -513,6 +667,21 @@ input {
 
 /* ---------- Adaptación a celular ---------- */
 @media (max-width: 680px) {
+  .login-canvas {
+    padding: 20px 14px 18px;
+  }
+
+  .login-bottom-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .login-legal-center {
+    order: 3;
+    width: 100%;
+    padding-top: 8px;
+  }
+
   .welcome-card {
     padding: 28px 18px;
     border-radius: 14px;
