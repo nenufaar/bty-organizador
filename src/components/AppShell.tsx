@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Perfil } from '../types.ts'
 import type { LegalDoc } from './LegalModal.tsx'
+import { ObjetivosView } from './ObjetivosView.tsx'
 
 export type Seccion = 'tareas' | 'objetivos' | 'plata' | 'cuenta'
 
@@ -98,16 +99,7 @@ export function AppShell({ perfil, onSignOut, onOpenLegal }: AppShellProps) {
           </section>
         )}
 
-        {seccion === 'objetivos' && (
-          <section className="panel-card">
-            <h1 className="panel-title">Objetivos</h1>
-            <div className="placeholder-box">
-              Esta sección la construimos en el <strong>Día 3</strong>:
-              objetivos de corto, medio y largo plazo (crear, editar, borrar y
-              marcar como cumplidos).
-            </div>
-          </section>
-        )}
+        {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
 
         {seccion === 'plata' && (
           <section className="panel-card">
