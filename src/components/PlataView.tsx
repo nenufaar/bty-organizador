@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase.ts'
 import {
   fechaLocalISO,
@@ -81,6 +81,9 @@ export function PlataView({ userId }: PlataViewProps) {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const formRef = useRef<HTMLFormElement | null>(null)
+  const montoInputRef = useRef<HTMLInputElement | null>(null)
 
   // Estado del formulario de alta
   const [tipo, setTipo] = useState<TipoMovimiento>('ingreso')
@@ -318,6 +321,7 @@ export function PlataView({ userId }: PlataViewProps) {
 
     setMontoTexto('')
     setNota('')
+    setAviso(null)
 
     const mesDelNuevo = nuevo.fecha.slice(0, 7)
     if (mesDelNuevo === mesActivo) {
@@ -331,6 +335,32 @@ export function PlataView({ userId }: PlataViewProps) {
     } else {
       setMesActivo(mesDelNuevo)
     }
+  }
+
+  const handlePrefijar = (mov: Movimiento) => {
+    setEditandoId(null)
+    setConfirmarBorrarId(null)
+    setError(null)
+    setCreandoCat(false)
+    setNombreNuevaCat('')
+
+    setTipo(mov.tipo)
+    setMontoTexto(String(mov.monto).replace('.', ','))
+    setFecha(fechaLocalISO())
+    const catExiste =
+      mov.categoria_id && categoriasMap.has(mov.categoria_id)
+        ? mov.categoria_id
+        : ''
+    setCategoriaId(catExiste)
+    setNota(mov.nota ?? '')
+    setAviso(
+      `Datos prefijados (${mov.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'}). Revisá la fecha y tocá Agregar ${mov.tipo}.`,
+    )
+
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.setTimeout(() => {
+      montoInputRef.current?.focus()
+    }, 200)
   }
 
   const iniciarEdicion = (mov: Movimiento) => {
@@ -465,6 +495,7 @@ export function PlataView({ userId }: PlataViewProps) {
       </div>
 
       <form
+        ref={formRef}
         className="money-form"
         onSubmit={(e) => void handleCrearMovimiento(e)}
       >
@@ -494,6 +525,7 @@ export function PlataView({ userId }: PlataViewProps) {
           <label className="field">
             <span>Monto ($)</span>
             <input
+              ref={montoInputRef}
               type="text"
               inputMode="decimal"
               className="text-input"
@@ -590,6 +622,19 @@ export function PlataView({ userId }: PlataViewProps) {
             />
           </label>
         </div>
+
+        {aviso && (
+          <div className="prefill-notice">
+            <span>{aviso}</span>
+            <button
+              type="button"
+              className="btn-small"
+              onClick={() => setAviso(null)}
+            >
+              Cerrar
+            </button>
+          </div>
+        )}
 
         <div className="money-submit-row">
           <button
@@ -788,6 +833,14 @@ export function PlataView({ userId }: PlataViewProps) {
                     </>
                   ) : (
                     <>
+                      <button
+                        type="button"
+                        className="btn-small"
+                        onClick={() => handlePrefijar(mov)}
+                        title="Copiar estos datos al formulario de arriba para repetir el movimiento"
+                      >
+                        Prefijar
+                      </button>
                       <button
                         type="button"
                         className="btn-small"

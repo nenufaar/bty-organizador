@@ -1146,6 +1146,22 @@ input {
   justify-content: flex-end;
 }
 
+.prefill-notice {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bty-blue-soft);
+  border: 1px solid #c9dff5;
+  color: var(--bty-blue-dark);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.87rem;
+  font-weight: 500;
+  flex-wrap: wrap;
+}
+
 .money-row-top {
   display: flex;
   align-items: center;
