@@ -306,6 +306,7 @@ export default function App() {
       <AppShell
         perfil={perfil!}
         onSignOut={handleSignOut}
+        onAccountDeleted={handleSignOut}
         onOpenLegal={setLegalDoc}
       />
       {legalDoc && (

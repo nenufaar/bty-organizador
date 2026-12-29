@@ -665,6 +665,101 @@ input {
   gap: 10px;
 }
 
+.success-box {
+  background: #effaf3;
+  border: 1px solid #bce5ca;
+  color: #067647;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  margin: 0 0 14px;
+}
+
+.danger-zone {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--bty-danger-border);
+}
+
+.danger-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--bty-danger);
+}
+
+.danger-text {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--bty-text-muted);
+}
+
+.delete-confirm-box {
+  background: var(--bty-danger-soft);
+  border: 1px solid var(--bty-danger-border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 460px;
+}
+
+.delete-confirm-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-card-wide {
+  max-width: 680px;
+}
+
+.legal-prose {
+  line-height: 1.6;
+}
+
+.legal-prose h3 {
+  margin: 16px 0 6px;
+  font-size: 0.98rem;
+  color: var(--bty-blue-dark);
+}
+
+.legal-prose ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.legal-prose li {
+  margin-bottom: 6px;
+}
+
+.legal-updated {
+  font-size: 0.82rem;
+  color: var(--bty-text-muted);
+}
+
+.legal-placeholder {
+  background: #fff4e5;
+  color: #9a5800;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.legal-review-box {
+  margin-top: 18px;
+  background: #fff4e5;
+  border: 1px solid #f7d8a8;
+  color: #6b3e00;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.87rem;
+}
+
+.legal-review-box ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
 /* ---------- Secciones interactivas (Objetivos, Tareas, Plata) ---------- */
 .panel-header-row {
   display: flex;

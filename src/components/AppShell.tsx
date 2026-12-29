@@ -4,40 +4,24 @@ import type { LegalDoc } from './LegalModal.tsx'
 import { ObjetivosView } from './ObjetivosView.tsx'
 import { TareasView } from './TareasView.tsx'
 import { PlataView } from './PlataView.tsx'
+import { CuentaView } from './CuentaView.tsx'
 
 export type Seccion = 'tareas' | 'objetivos' | 'plata' | 'cuenta'
 
 interface AppShellProps {
   perfil: Perfil
   onSignOut: () => Promise<void>
+  onAccountDeleted: () => Promise<void>
   onOpenLegal: (doc: LegalDoc) => void
 }
 
-function formatearFecha(iso: string | null): string {
-  if (!iso) return '—'
-  const fecha = new Date(iso)
-  if (Number.isNaN(fecha.getTime())) return '—'
-  return fecha.toLocaleString('es-AR', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
-export function AppShell({ perfil, onSignOut, onOpenLegal }: AppShellProps) {
+export function AppShell({
+  perfil,
+  onSignOut,
+  onAccountDeleted,
+  onOpenLegal,
+}: AppShellProps) {
   const [seccion, setSeccion] = useState<Seccion>('tareas')
-  const [saliendo, setSaliendo] = useState(false)
-
-  const handleSignOut = async () => {
-    setSaliendo(true)
-    try {
-      await onSignOut()
-    } finally {
-      setSaliendo(false)
-    }
-  }
 
   return (
     <div className="app-layout">
@@ -87,76 +71,15 @@ export function AppShell({ perfil, onSignOut, onOpenLegal }: AppShellProps) {
 
       <main className="app-main">
         {seccion === 'tareas' && <TareasView userId={perfil.id} />}
-
         {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
-
         {seccion === 'plata' && <PlataView userId={perfil.id} />}
-
         {seccion === 'cuenta' && (
-          <section className="panel-card">
-            <h1 className="panel-title">Mi cuenta y privacidad</h1>
-
-            <dl className="account-info">
-              <div>
-                <dt>Nombre</dt>
-                <dd>{perfil.nombre || 'Sin nombre'}</dd>
-              </div>
-              <div>
-                <dt>Correo (de tu ingreso con Google)</dt>
-                <dd>{perfil.correo || '—'}</dd>
-              </div>
-              <div>
-                <dt>Mayoría de edad confirmada</dt>
-                <dd>{perfil.mayor_de_18 ? 'Sí (18+)' : 'No'}</dd>
-              </div>
-              <div>
-                <dt>Aceptación de privacidad y términos</dt>
-                <dd>
-                  {formatearFecha(perfil.acepto_privacidad_en)} (versión{' '}
-                  {perfil.version_legal})
-                </dd>
-              </div>
-              <div>
-                <dt>Aceptación de datos en la UE (Frankfurt)</dt>
-                <dd>{formatearFecha(perfil.acepto_transferencia_en)}</dd>
-              </div>
-            </dl>
-
-            <div className="account-note">
-              En el <strong>Día 6</strong> agregamos los botones{' '}
-              <em>Descargar mis datos (JSON)</em> y <em>Borrar mi cuenta</em>,
-              más la versión completa de la Política de privacidad y Términos.
-            </div>
-
-            <div className="account-actions">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => void handleSignOut()}
-                disabled={saliendo}
-              >
-                {saliendo ? 'Cerrando sesión...' : 'Cerrar sesión'}
-              </button>
-            </div>
-
-            <footer className="panel-footer-links">
-              <button
-                type="button"
-                className="link-inline muted"
-                onClick={() => onOpenLegal('privacidad')}
-              >
-                Política de privacidad
-              </button>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                className="link-inline muted"
-                onClick={() => onOpenLegal('terminos')}
-              >
-                Términos de uso
-              </button>
-            </footer>
-          </section>
+          <CuentaView
+            perfil={perfil}
+            onSignOut={onSignOut}
+            onAccountDeleted={onAccountDeleted}
+            onOpenLegal={onOpenLegal}
+          />
         )}
       </main>
     </div>
