@@ -143,7 +143,7 @@ export function CuentaView({
           <dd>{perfil.nombre || 'Sin nombre'}</dd>
         </div>
         <div>
-          <dt>Correo (de tu ingreso con Google)</dt>
+          <dt>Correo</dt>
           <dd>{perfil.correo || '—'}</dd>
         </div>
         <div>

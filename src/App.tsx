@@ -37,6 +37,29 @@ function tieneConsentimientoValido(perfil: Perfil | null): boolean {
   )
 }
 
+function traducirErrorAuth(mensaje: string): string {
+  const m = mensaje.toLowerCase()
+  if (m.includes('invalid login credentials')) {
+    return 'Correo o contraseña incorrectos.'
+  }
+  if (m.includes('user already registered') || m.includes('already been registered')) {
+    return 'Ese correo ya está registrado. Probá en la pestaña Ingresar.'
+  }
+  if (m.includes('email not confirmed')) {
+    return 'Tu correo todavía no fue confirmado. Si no configuraste SMTP en Supabase, desactivá "Confirm email" en Authentication → Sign In / Providers → Email.'
+  }
+  if (m.includes('signups not allowed') || m.includes('signup is disabled') || m.includes('email logins are disabled')) {
+    return 'Falta activar el ingreso con correo en Supabase (Authentication → Sign In / Providers → Email).'
+  }
+  if (m.includes('password should be at least')) {
+    return 'La contraseña tiene que tener al menos 8 caracteres.'
+  }
+  if (m.includes('rate limit')) {
+    return 'Demasiados intentos seguidos. Esperá un minuto y probá de nuevo.'
+  }
+  return 'No se pudo completar el acceso. Revisá tus datos e intentá de nuevo.'
+}
+
 export default function App() {
   const [cargandoInicial, setCargandoInicial] = useState(supabaseConfigurado)
   const [cargandoAccion, setCargandoAccion] = useState(false)
@@ -169,9 +192,61 @@ export default function App() {
 
     if (authErr) {
       limpiarConsentimientoPendiente()
-      setError('No se pudo iniciar el ingreso con Google. Probá de nuevo.')
+      setError(traducirErrorAuth(authErr.message))
       setCargandoAccion(false)
     }
+  }
+
+  const handleLoginWithEmail = async (email: string, password: string) => {
+    if (!supabase) return
+    setError(null)
+    setCargandoAccion(true)
+
+    const { error: authErr } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    setCargandoAccion(false)
+    if (authErr) {
+      setError(traducirErrorAuth(authErr.message))
+    }
+  }
+
+  const handleSignUpWithEmail = async (
+    nombre: string,
+    email: string,
+    password: string,
+  ): Promise<string | null> => {
+    if (!supabase) return null
+    setError(null)
+    setCargandoAccion(true)
+    guardarConsentimientoPendiente()
+
+    const { data, error: authErr } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: nombre,
+        },
+        emailRedirectTo: window.location.origin,
+      },
+    })
+
+    setCargandoAccion(false)
+    if (authErr) {
+      limpiarConsentimientoPendiente()
+      setError(traducirErrorAuth(authErr.message))
+      return null
+    }
+
+    if (!data.session) {
+      limpiarConsentimientoPendiente()
+      return 'Cuenta creada. Si tu proyecto tiene confirmación por correo activa, revisá tu casilla antes de ingresar.'
+    }
+
+    return null
   }
 
   const handleConfirmarConsentimiento = async () => {
@@ -241,6 +316,8 @@ export default function App() {
       <>
         <LoginScreen
           onLoginWithGoogle={handleLoginWithGoogle}
+          onLoginWithEmail={handleLoginWithEmail}
+          onSignUpWithEmail={handleSignUpWithEmail}
           onOpenLegal={setLegalDoc}
           configurado={supabaseConfigurado}
           error={error}

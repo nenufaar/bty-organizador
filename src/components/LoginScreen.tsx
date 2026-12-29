@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { ConsentCheckboxes } from './ConsentCheckboxes.tsx'
 import type { LegalDoc } from './LegalModal.tsx'
 
+export type AuthMode = 'ingresar' | 'registro'
+
 interface LoginScreenProps {
   onLoginWithGoogle: () => Promise<void>
+  onLoginWithEmail: (email: string, password: string) => Promise<void>
+  onSignUpWithEmail: (
+    nombre: string,
+    email: string,
+    password: string,
+  ) => Promise<string | null>
   onOpenLegal: (doc: LegalDoc) => void
   configurado: boolean
   error: string | null
@@ -18,16 +26,64 @@ const SALUDO_FILAS = [
 
 export function LoginScreen({
   onLoginWithGoogle,
+  onLoginWithEmail,
+  onSignUpWithEmail,
   onOpenLegal,
   configurado,
   error,
   cargando,
 }: LoginScreenProps) {
+  const [modo, setModo] = useState<AuthMode>('ingresar')
+  const [nombre, setNombre] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [avisoRegistro, setAvisoRegistro] = useState<string | null>(null)
+  const [errorLocal, setErrorLocal] = useState<string | null>(null)
+
   const [mayorDe18, setMayorDe18] = useState(false)
   const [aceptoPrivacidad, setAceptoPrivacidad] = useState(false)
   const [aceptoTransferencia, setAceptoTransferencia] = useState(false)
 
   const todoAceptado = mayorDe18 && aceptoPrivacidad && aceptoTransferencia
+  const errorMostrado = errorLocal || error
+
+  const handleSubmitEmail = async (e: FormEvent) => {
+    e.preventDefault()
+    setErrorLocal(null)
+    setAvisoRegistro(null)
+
+    const correoLimpio = email.trim()
+    if (!correoLimpio || !password) {
+      setErrorLocal('Completá tu correo y tu contraseña.')
+      return
+    }
+
+    if (modo === 'registro') {
+      if (!nombre.trim()) {
+        setErrorLocal('Escribí tu nombre.')
+        return
+      }
+      if (password.length < 8) {
+        setErrorLocal('La contraseña tiene que tener al menos 8 caracteres.')
+        return
+      }
+      if (!todoAceptado) {
+        setErrorLocal('Marcá las 3 casillas para crear tu cuenta.')
+        return
+      }
+      const mensaje = await onSignUpWithEmail(
+        nombre.trim(),
+        correoLimpio,
+        password,
+      )
+      if (mensaje) {
+        setAvisoRegistro(mensaje)
+      }
+      return
+    }
+
+    await onLoginWithEmail(correoLimpio, password)
+  }
 
   return (
     <main className="login-canvas">
@@ -40,42 +96,143 @@ export function LoginScreen({
       </div>
 
       <section className="login-center">
-        <h1 className="login-heading">Iniciar sesión</h1>
+        <h1 className="login-heading">
+          {modo === 'ingresar' ? 'Iniciar sesión' : 'Crear cuenta'}
+        </h1>
         <p className="login-tagline">
           Better Than Yesterday · Tu organizador personal
         </p>
 
         <div className="login-form-area">
-          <div className="login-disclosure">
-            Solo pedimos tu nombre. Al entrar con Google también se guarda tu
-            correo electrónico. Todo lo que cargues es privado.
+          <div className="login-mode-tabs" role="tablist" aria-label="Modo de acceso">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'ingresar'}
+              className={`login-mode-btn ${modo === 'ingresar' ? 'active' : ''}`}
+              onClick={() => {
+                setModo('ingresar')
+                setErrorLocal(null)
+                setAvisoRegistro(null)
+              }}
+            >
+              Ingresar
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={modo === 'registro'}
+              className={`login-mode-btn ${modo === 'registro' ? 'active' : ''}`}
+              onClick={() => {
+                setModo('registro')
+                setErrorLocal(null)
+                setAvisoRegistro(null)
+              }}
+            >
+              Crear cuenta
+            </button>
           </div>
 
-          <ConsentCheckboxes
-            mayorDe18={mayorDe18}
-            aceptoPrivacidad={aceptoPrivacidad}
-            aceptoTransferencia={aceptoTransferencia}
-            onToggleMayorDe18={setMayorDe18}
-            onTogglePrivacidad={setAceptoPrivacidad}
-            onToggleTransferencia={setAceptoTransferencia}
-            onOpenLegal={onOpenLegal}
-            variant="dark"
-          />
+          <form
+            className="login-email-form"
+            onSubmit={(e) => void handleSubmitEmail(e)}
+          >
+            {modo === 'registro' && (
+              <input
+                type="text"
+                className="login-input"
+                placeholder="Tu nombre"
+                value={nombre}
+                onChange={(e) => setNombre(e.target.value)}
+                autoComplete="name"
+                maxLength={80}
+                required
+              />
+            )}
 
-          {!configurado && (
-            <p className="login-error">
-              Falta conectar Supabase (variables <code>VITE_SUPABASE_URL</code> y{' '}
-              <code>VITE_SUPABASE_ANON_KEY</code>).
-            </p>
-          )}
+            <input
+              type="email"
+              className="login-input"
+              placeholder="Correo electrónico"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
 
-          {error && <p className="login-error">{error}</p>}
+            <input
+              type="password"
+              className="login-input"
+              placeholder={
+                modo === 'registro'
+                  ? 'Contraseña (mín. 8 caracteres)'
+                  : 'Contraseña'
+              }
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={
+                modo === 'registro' ? 'new-password' : 'current-password'
+              }
+              minLength={modo === 'registro' ? 8 : undefined}
+              required
+            />
+
+            <div className="login-disclosure">
+              Solo pedimos tu nombre y tu correo electrónico para identificar tu
+              cuenta. Todo lo que cargues es privado.
+            </div>
+
+            <ConsentCheckboxes
+              mayorDe18={mayorDe18}
+              aceptoPrivacidad={aceptoPrivacidad}
+              aceptoTransferencia={aceptoTransferencia}
+              onToggleMayorDe18={setMayorDe18}
+              onTogglePrivacidad={setAceptoPrivacidad}
+              onToggleTransferencia={setAceptoTransferencia}
+              onOpenLegal={onOpenLegal}
+              variant="dark"
+            />
+
+            {!configurado && (
+              <p className="login-error">
+                Falta conectar Supabase (variables <code>VITE_SUPABASE_URL</code>{' '}
+                y <code>VITE_SUPABASE_ANON_KEY</code>).
+              </p>
+            )}
+
+            {errorMostrado && <p className="login-error">{errorMostrado}</p>}
+            {avisoRegistro && <p className="login-info">{avisoRegistro}</p>}
+
+            <button
+              type="submit"
+              className="login-submit-btn"
+              disabled={
+                cargando ||
+                !configurado ||
+                (modo === 'registro' && !todoAceptado)
+              }
+            >
+              {cargando
+                ? 'Conectando...'
+                : modo === 'ingresar'
+                  ? 'Ingresar con correo'
+                  : 'Crear cuenta'}
+            </button>
+          </form>
+
+          <div className="login-divider">
+            <span>o</span>
+          </div>
 
           <button
             type="button"
             className="login-google-btn"
             disabled={!todoAceptado || cargando || !configurado}
-            onClick={() => void onLoginWithGoogle()}
+            onClick={() => {
+              setErrorLocal(null)
+              setAvisoRegistro(null)
+              void onLoginWithGoogle()
+            }}
           >
             <svg
               width="18"
@@ -105,7 +262,7 @@ export function LoginScreen({
 
           {!todoAceptado && (
             <p className="login-hint">
-              Marcá las 3 casillas para habilitar el ingreso.
+              Marcá las 3 casillas para crear cuenta o continuar con Google.
             </p>
           )}
         </div>
