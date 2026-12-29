@@ -979,6 +979,169 @@ input {
   color: var(--bty-text-muted);
 }
 
+/* ---------- Sección Plata ---------- */
+.month-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bty-bg);
+  border: 1px solid var(--bty-border);
+  border-radius: 10px;
+  padding: 4px;
+}
+
+.month-label {
+  min-width: 140px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--bty-blue-dark);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.summary-card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--bty-border);
+  background: var(--bty-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-card.income {
+  background: #effaf3;
+  border-color: #bce5ca;
+}
+
+.summary-card.expense {
+  background: #fef3f2;
+  border-color: #fecdca;
+}
+
+.summary-card.balance {
+  background: var(--bty-blue-soft);
+  border-color: #c9dff5;
+}
+
+.summary-card.balance.negative {
+  background: #fef3f2;
+  border-color: #fecdca;
+}
+
+.summary-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--bty-text-muted);
+}
+
+.summary-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--bty-text);
+}
+
+.summary-card.income .summary-value {
+  color: #067647;
+}
+
+.summary-card.expense .summary-value,
+.summary-card.balance.negative .summary-value {
+  color: #b42318;
+}
+
+.summary-card.balance .summary-value {
+  color: var(--bty-blue-dark);
+}
+
+.money-form {
+  background: var(--bty-bg);
+  border: 1px solid var(--bty-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.tab-pill.active-expense {
+  background: #b42318;
+  color: #ffffff;
+  border-color: #b42318;
+}
+
+.tab-pill.active-income {
+  background: #067647;
+  color: #ffffff;
+  border-color: #067647;
+}
+
+.money-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--bty-text-muted);
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.inline-cat-creator {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.money-submit-row {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.money-row-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.money-amount {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.money-amount.income {
+  color: #067647;
+}
+
+.money-amount.expense {
+  color: #b42318;
+}
+
+.cat-chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--bty-surface);
+  color: var(--bty-text-muted);
+  border: 1px solid var(--bty-border);
+}
+
 /* ---------- Adaptación a celular ---------- */
 @media (max-width: 680px) {
   .login-canvas {
@@ -1046,5 +1209,19 @@ input {
     width: 100%;
     justify-content: flex-end;
     padding-left: 36px;
+  }
+
+  .money-row .item-actions {
+    padding-left: 0;
+  }
+
+  .summary-grid,
+  .money-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .month-switcher {
+    width: 100%;
+    justify-content: space-between;
   }
 }

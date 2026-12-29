@@ -3,6 +3,7 @@ import type { Perfil } from '../types.ts'
 import type { LegalDoc } from './LegalModal.tsx'
 import { ObjetivosView } from './ObjetivosView.tsx'
 import { TareasView } from './TareasView.tsx'
+import { PlataView } from './PlataView.tsx'
 
 export type Seccion = 'tareas' | 'objetivos' | 'plata' | 'cuenta'
 
@@ -89,16 +90,7 @@ export function AppShell({ perfil, onSignOut, onOpenLegal }: AppShellProps) {
 
         {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
 
-        {seccion === 'plata' && (
-          <section className="panel-card">
-            <h1 className="panel-title">Plata (pesos)</h1>
-            <div className="placeholder-box">
-              Esta sección la construimos en el <strong>Día 5</strong>: cargar
-              ingresos y egresos a mano, categorías propias opcionales, totales
-              y saldo por mes.
-            </div>
-          </section>
-        )}
+        {seccion === 'plata' && <PlataView userId={perfil.id} />}
 
         {seccion === 'cuenta' && (
           <section className="panel-card">
