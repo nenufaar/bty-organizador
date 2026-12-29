@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Perfil } from '../types.ts'
 import type { LegalDoc } from './LegalModal.tsx'
 import { ObjetivosView } from './ObjetivosView.tsx'
+import { TareasView } from './TareasView.tsx'
 
 export type Seccion = 'tareas' | 'objetivos' | 'plata' | 'cuenta'
 
@@ -84,20 +85,7 @@ export function AppShell({ perfil, onSignOut, onOpenLegal }: AppShellProps) {
       </header>
 
       <main className="app-main">
-        {seccion === 'tareas' && (
-          <section className="panel-card">
-            <h1 className="panel-title">Tareas diarias</h1>
-            <p className="panel-muted">
-              Hola{perfil.nombre ? `, ${perfil.nombre}` : ''}. Ya ingresaste
-              con tu cuenta privada.
-            </p>
-            <div className="placeholder-box">
-              Esta sección la construimos en el <strong>Día 4</strong>: crear,
-              editar, borrar, completar tareas diarias y ver el historial por
-              día.
-            </div>
-          </section>
-        )}
+        {seccion === 'tareas' && <TareasView userId={perfil.id} />}
 
         {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
 
