@@ -115,6 +115,8 @@ export function LoginScreen({
         <img
           src="/bty-logo.png"
           alt="Logo de Better Than Yesterday"
+          width={270}
+          height={200}
           className="login-logo-white"
         />
 

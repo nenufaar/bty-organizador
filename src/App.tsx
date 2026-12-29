@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { supabase, supabaseConfigurado } from './lib/supabase.ts'
 import {
@@ -10,8 +10,14 @@ import {
 import type { Perfil } from './types.ts'
 import { LoginScreen } from './components/LoginScreen.tsx'
 import { ConsentCheckboxes } from './components/ConsentCheckboxes.tsx'
-import { AppShell } from './components/AppShell.tsx'
-import { LegalModal, type LegalDoc } from './components/LegalModal.tsx'
+import type { LegalDoc } from './components/LegalModal.tsx'
+
+const AppShell = lazy(() =>
+  import('./components/AppShell.tsx').then((m) => ({ default: m.AppShell })),
+)
+const LegalModal = lazy(() =>
+  import('./components/LegalModal.tsx').then((m) => ({ default: m.LegalModal })),
+)
 
 function extraerNombre(user: User): string {
   const meta = user.user_metadata as Record<string, unknown> | undefined
@@ -220,6 +226,8 @@ export default function App() {
           <img
             src="/bty-logo.png"
             alt="Logo de Better Than Yesterday"
+            width={270}
+            height={200}
             className="welcome-logo"
           />
           <p className="welcome-subtitle">Cargando tu cuenta...</p>
@@ -239,7 +247,9 @@ export default function App() {
           cargando={cargandoAccion}
         />
         {legalDoc && (
-          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+          <Suspense fallback={null}>
+            <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+          </Suspense>
         )}
       </>
     )
@@ -295,7 +305,9 @@ export default function App() {
           </section>
         </main>
         {legalDoc && (
-          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+          <Suspense fallback={null}>
+            <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+          </Suspense>
         )}
       </>
     )
@@ -303,14 +315,33 @@ export default function App() {
 
   return (
     <>
-      <AppShell
-        perfil={perfil!}
-        onSignOut={handleSignOut}
-        onAccountDeleted={handleSignOut}
-        onOpenLegal={setLegalDoc}
-      />
+      <Suspense
+        fallback={
+          <main className="welcome-page">
+            <section className="welcome-card">
+              <img
+                src="/bty-logo.png"
+                alt="Logo de Better Than Yesterday"
+                width={270}
+                height={200}
+                className="welcome-logo"
+              />
+              <p className="welcome-subtitle">Abriendo tu panel...</p>
+            </section>
+          </main>
+        }
+      >
+        <AppShell
+          perfil={perfil!}
+          onSignOut={handleSignOut}
+          onAccountDeleted={handleSignOut}
+          onOpenLegal={setLegalDoc}
+        />
+      </Suspense>
       {legalDoc && (
-        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+        <Suspense fallback={null}>
+          <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+        </Suspense>
       )}
     </>
   )

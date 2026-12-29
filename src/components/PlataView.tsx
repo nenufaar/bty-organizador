@@ -9,6 +9,7 @@ import type { Categoria, Movimiento, TipoMovimiento } from '../types.ts'
 
 interface PlataViewProps {
   userId: string
+  activa: boolean
 }
 
 const NUEVA_CAT_VALUE = '__nueva__'
@@ -73,7 +74,7 @@ function rangoDelMes(ym: string): { desde: string; hasta: string } {
 
 type FiltroMovimientos = 'todos' | 'ingreso' | 'egreso'
 
-export function PlataView({ userId }: PlataViewProps) {
+export function PlataView({ userId, activa }: PlataViewProps) {
   const [mesActivo, setMesActivo] = useState<string>(mesLocalActual())
   const [movimientos, setMovimientos] = useState<Movimiento[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -192,8 +193,9 @@ export function PlataView({ userId }: PlataViewProps) {
     setNombreNuevaCat('')
   }, [])
 
-  // Atajo de teclado: tecla Z intercambia entre Ingreso y Egreso (ignora cuando se escribe en un campo o con Ctrl/Alt/Meta)
+  // Atajo de teclado: tecla Z intercambia entre Ingreso y Egreso (solo cuando Plata está visible)
   useEffect(() => {
+    if (!activa) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.key.toLowerCase() !== 'z') return
@@ -215,7 +217,7 @@ export function PlataView({ userId }: PlataViewProps) {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [tipo, handleCambiarTipo])
+  }, [activa, tipo, handleCambiarTipo])
 
   const conteosFiltro = useMemo(() => {
     let ingresos = 0

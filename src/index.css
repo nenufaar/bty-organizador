@@ -71,10 +71,11 @@ input {
 /* ---------- Pantalla de ingreso (estilo visual BTY degradado azul) ---------- */
 .login-canvas {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 28px 24px 20px;
+  padding: max(28px, env(safe-area-inset-top)) 24px max(20px, env(safe-area-inset-bottom));
   position: relative;
   overflow: hidden;
   background: linear-gradient(
@@ -548,6 +549,7 @@ input {
 /* ---------- Panel autenticado ---------- */
 .app-layout {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -632,6 +634,10 @@ input {
 }
 
 .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: transparent;
   border: 1px solid transparent;
   color: var(--bty-text-muted);
@@ -640,7 +646,14 @@ input {
   font-size: 0.93rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease, transform 0.12s ease;
+}
+
+.nav-icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
 }
 
 .nav-btn:hover {
@@ -1591,7 +1604,24 @@ body,
 /* ---------- Adaptación a celular ---------- */
 @media (max-width: 680px) {
   .login-canvas {
-    padding: 20px 14px 18px;
+    padding: max(20px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+  }
+
+  .login-greetings {
+    margin-bottom: 8px;
+  }
+
+  .login-greeting-row {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .login-center {
+    margin: 8px auto 18px;
+  }
+
+  .login-form-area {
+    padding: 16px 14px;
   }
 
   .login-bottom-bar {
@@ -1599,19 +1629,23 @@ body,
     justify-content: space-between;
   }
 
+  .login-logo-white {
+    width: 56px;
+  }
+
   .login-legal-center {
     order: 3;
     width: 100%;
-    padding-top: 8px;
+    padding-top: 6px;
   }
 
   .welcome-card {
-    padding: 28px 18px;
+    padding: 24px 18px;
     border-radius: 14px;
   }
 
   .topbar-inner {
-    padding: 10px 16px;
+    padding: 10px 14px;
   }
 
   .nav-links {
@@ -1621,53 +1655,162 @@ body,
     bottom: 0;
     background: var(--bty-surface);
     border-top: 1px solid var(--bty-border);
-    padding: 8px 6px;
+    padding: 6px 6px max(8px, env(safe-area-inset-bottom));
     justify-content: space-around;
+    gap: 2px;
     z-index: 30;
-    box-shadow: 0 -4px 16px rgba(22, 35, 51, 0.06);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
   }
 
   .nav-btn {
     flex: 1;
-    padding: 8px 4px;
-    font-size: 0.82rem;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 48px;
+    padding: 6px 4px;
+    font-size: 0.72rem;
     text-align: center;
+    border-radius: 10px;
+  }
+
+  .nav-icon {
+    width: 20px;
+    height: 20px;
   }
 
   .app-main {
-    padding: 16px 14px 86px;
+    padding: 14px 12px calc(86px + env(safe-area-inset-bottom));
   }
 
   .panel-card {
-    padding: 18px;
+    padding: 16px 14px;
+    border-radius: 14px;
+  }
+
+  .panel-title {
+    font-size: 1.2rem;
+  }
+
+  /* Evita el zoom automático en iOS al enfocar campos */
+  .text-input,
+  .select-input {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .tabs-row {
+    gap: 6px;
+  }
+
+  .tab-pill {
+    padding: 7px 11px;
+    font-size: 0.84rem;
+    min-height: 38px;
   }
 
   .quick-add-form {
     flex-direction: column;
   }
 
+  .quick-add-form .btn-primary {
+    width: 100%;
+    min-height: 44px;
+  }
+
   .item-row {
     flex-wrap: wrap;
-    padding: 11px 12px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .check-circle {
+    width: 28px;
+    height: 28px;
   }
 
   .item-actions {
     width: 100%;
     justify-content: flex-end;
-    padding-left: 36px;
+    padding-left: 38px;
+    flex-wrap: wrap;
   }
 
   .money-row .item-actions {
     padding-left: 0;
   }
 
-  .summary-grid,
+  .btn-small {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .summary-card.balance {
+    grid-column: 1 / -1;
+  }
+
+  .summary-card {
+    padding: 12px;
+  }
+
+  .summary-value {
+    font-size: 1.08rem;
+  }
+
+  .money-form {
+    padding: 14px 12px;
+  }
+
   .money-grid {
     grid-template-columns: 1fr;
+  }
+
+  .inline-cat-creator {
+    flex-wrap: wrap;
+  }
+
+  .inline-cat-creator .text-input {
+    flex: 1 1 100%;
+  }
+
+  .money-submit-row .btn-primary {
+    width: 100%;
+    min-height: 44px;
   }
 
   .month-switcher {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .filter-tabs {
+    width: 100%;
+  }
+
+  .filter-tabs .tab-pill {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .account-actions .btn-primary,
+  .account-actions .btn-secondary {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    max-height: 90dvh;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 }
