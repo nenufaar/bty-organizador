@@ -71,16 +71,19 @@ function rangoDelMes(ym: string): { desde: string; hasta: string } {
   }
 }
 
+type FiltroMovimientos = 'todos' | 'ingreso' | 'egreso'
+
 export function PlataView({ userId }: PlataViewProps) {
   const [mesActivo, setMesActivo] = useState<string>(mesLocalActual())
   const [movimientos, setMovimientos] = useState<Movimiento[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
+  const [filtro, setFiltro] = useState<FiltroMovimientos>('todos')
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   // Estado del formulario de alta
-  const [tipo, setTipo] = useState<TipoMovimiento>('egreso')
+  const [tipo, setTipo] = useState<TipoMovimiento>('ingreso')
   const [montoTexto, setMontoTexto] = useState('')
   const [fecha, setFecha] = useState(fechaLocalISO())
   const [categoriaId, setCategoriaId] = useState<string>('')
@@ -179,12 +182,56 @@ export function PlataView({ userId }: PlataViewProps) {
     }
   }, [movimientos])
 
-  const handleCambiarTipo = (nuevoTipo: TipoMovimiento) => {
+  const handleCambiarTipo = useCallback((nuevoTipo: TipoMovimiento) => {
     setTipo(nuevoTipo)
     setCategoriaId('')
     setCreandoCat(false)
     setNombreNuevaCat('')
-  }
+  }, [])
+
+  // Atajo de teclado: tecla Z intercambia entre Ingreso y Egreso (ignora cuando se escribe en un campo o con Ctrl/Alt/Meta)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key.toLowerCase() !== 'z') return
+
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return
+      }
+
+      e.preventDefault()
+      handleCambiarTipo(tipo === 'ingreso' ? 'egreso' : 'ingreso')
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [tipo, handleCambiarTipo])
+
+  const conteosFiltro = useMemo(() => {
+    let ingresos = 0
+    let egresos = 0
+    for (const m of movimientos) {
+      if (m.tipo === 'ingreso') ingresos += 1
+      else egresos += 1
+    }
+    return {
+      todos: movimientos.length,
+      ingreso: ingresos,
+      egreso: egresos,
+    }
+  }, [movimientos])
+
+  const movimientosFiltrados = useMemo(() => {
+    if (filtro === 'todos') return movimientos
+    return movimientos.filter((m) => m.tipo === filtro)
+  }, [movimientos, filtro])
 
   const handleCrearCategoria = async () => {
     if (!supabase) return
@@ -421,21 +468,26 @@ export function PlataView({ userId }: PlataViewProps) {
         className="money-form"
         onSubmit={(e) => void handleCrearMovimiento(e)}
       >
-        <div className="tabs-row" role="group" aria-label="Tipo de movimiento">
-          <button
-            type="button"
-            className={`tab-pill ${tipo === 'egreso' ? 'active-expense' : ''}`}
-            onClick={() => handleCambiarTipo('egreso')}
-          >
-            Egreso
-          </button>
-          <button
-            type="button"
-            className={`tab-pill ${tipo === 'ingreso' ? 'active-income' : ''}`}
-            onClick={() => handleCambiarTipo('ingreso')}
-          >
-            Ingreso
-          </button>
+        <div className="type-toggle-header">
+          <div className="tabs-row" role="group" aria-label="Tipo de movimiento">
+            <button
+              type="button"
+              className={`tab-pill ${tipo === 'ingreso' ? 'active-income' : ''}`}
+              onClick={() => handleCambiarTipo('ingreso')}
+            >
+              Ingreso
+            </button>
+            <button
+              type="button"
+              className={`tab-pill ${tipo === 'egreso' ? 'active-expense' : ''}`}
+              onClick={() => handleCambiarTipo('egreso')}
+            >
+              Egreso
+            </button>
+          </div>
+          <span className="shortcut-hint">
+            Atajo: <kbd>Z</kbd> para cambiar
+          </span>
         </div>
 
         <div className="money-grid">
@@ -556,9 +608,48 @@ export function PlataView({ userId }: PlataViewProps) {
 
       {error && <p className="error-box">{error}</p>}
 
-      <h2 className="section-subtitle">
-        Movimientos de {etiquetaMes(mesActivo)} ({movimientos.length})
-      </h2>
+      <div className="panel-header-row">
+        <h2 className="section-subtitle">
+          Movimientos de {etiquetaMes(mesActivo)} ({movimientosFiltrados.length})
+        </h2>
+
+        <div
+          className="tabs-row filter-tabs"
+          role="tablist"
+          aria-label="Filtrar movimientos del mes"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filtro === 'todos'}
+            className={`tab-pill ${filtro === 'todos' ? 'active' : ''}`}
+            onClick={() => setFiltro('todos')}
+          >
+            <span>Todo</span>
+            <span className="tab-count">{conteosFiltro.todos}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filtro === 'ingreso'}
+            className={`tab-pill ${filtro === 'ingreso' ? 'active-income' : ''}`}
+            onClick={() => setFiltro('ingreso')}
+          >
+            <span>Ingresos</span>
+            <span className="tab-count">{conteosFiltro.ingreso}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={filtro === 'egreso'}
+            className={`tab-pill ${filtro === 'egreso' ? 'active-expense' : ''}`}
+            onClick={() => setFiltro('egreso')}
+          >
+            <span>Egresos</span>
+            <span className="tab-count">{conteosFiltro.egreso}</span>
+          </button>
+        </div>
+      </div>
 
       {cargando ? (
         <p className="empty-state">Cargando movimientos...</p>
@@ -566,9 +657,14 @@ export function PlataView({ userId }: PlataViewProps) {
         <p className="empty-state">
           No hay movimientos cargados en {etiquetaMes(mesActivo).toLowerCase()}.
         </p>
+      ) : movimientosFiltrados.length === 0 ? (
+        <p className="empty-state">
+          No hay {filtro === 'ingreso' ? 'ingresos' : 'egresos'} cargados en{' '}
+          {etiquetaMes(mesActivo).toLowerCase()}.
+        </p>
       ) : (
         <ul className="items-list">
-          {movimientos.map((mov) => {
+          {movimientosFiltrados.map((mov) => {
             const cat = mov.categoria_id
               ? categoriasMap.get(mov.categoria_id)
               : undefined

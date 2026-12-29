@@ -1080,6 +1080,41 @@ input {
   border-color: #067647;
 }
 
+.tab-pill.active-expense .tab-count,
+.tab-pill.active-income .tab-count {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.type-toggle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-tabs {
+  margin-bottom: 0;
+}
+
+.shortcut-hint {
+  font-size: 0.8rem;
+  color: var(--bty-text-muted);
+  margin-bottom: 16px;
+}
+
+.shortcut-hint kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bty-surface);
+  border: 1px solid var(--bty-border);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--bty-text);
+}
+
 .money-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
