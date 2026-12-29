@@ -46,9 +46,10 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
               <p>
                 Los datos personales tratados en Better Than Yesterday (BTY) son
                 responsabilidad de:{' '}
-                <strong className="legal-placeholder">[nombre y apellido]</strong>, con
+                <strong>Maximo Valentino Gerosa</strong>, con
                 domicilio en <strong className="legal-placeholder">[domicilio]</strong> y
-                correo de contacto <strong className="legal-placeholder">[correo]</strong>.
+                correo de contacto{' '}
+                <strong>maximovalentinogerosa@gmail.com</strong>.
               </p>
 
               <h3>2. Qué datos recolectamos y carácter obligatorio/opcional</h3>
@@ -135,7 +136,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
                 </li>
                 <li>
                   También podés escribir a{' '}
-                  <strong className="legal-placeholder">[correo]</strong>.
+                  <strong>maximovalentinogerosa@gmail.com</strong>.
                 </li>
               </ul>
 
@@ -160,7 +161,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
               <div className="legal-review-box">
                 <strong>Qué tenés que revisar con un abogado / profesional antes de abrir BTY al público:</strong>
                 <ul>
-                  <li>Reemplazar los marcadores <code>[nombre y apellido]</code>, <code>[domicilio]</code> y <code>[correo]</code> con datos reales.</li>
+                  <li>Completar <code>[domicilio]</code> si vas a abrirla al público general (no hace falta exponer tu dirección real en un proyecto de CV).</li>
                   <li>Consultar/confirmar inscripción de la base de datos ante la <strong>AAIP (vía TAD)</strong> por tratar datos de terceros.</li>
                   <li>Validar el texto de transferencia internacional a la UE (Frankfurt) y la lista de encargados (Google, Supabase, Cloudflare).</li>
                   <li>Confirmar los plazos legales de respuesta a pedidos ARCO (10 días corridos para acceso y 5 días hábiles para rectificación/supresión según Ley 25.326).</li>
@@ -220,8 +221,8 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
               <h3>7. Contacto</h3>
               <p>
                 Para consultas sobre estos términos:{' '}
-                <strong className="legal-placeholder">[nombre y apellido]</strong> ·{' '}
-                <strong className="legal-placeholder">[correo]</strong>.
+                <strong>Maximo Valentino Gerosa</strong> ·{' '}
+                <strong>maximovalentinogerosa@gmail.com</strong>.
               </p>
 
               <h3>8. Ley aplicable</h3>
@@ -235,7 +236,6 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
                 <ul>
                   <li>Definir la jurisdicción / tribunales competentes en Argentina.</li>
                   <li>Revisar la cláusula de limitación de responsabilidad (especialmente frente a la Ley de Defensa del Consumidor si aplica).</li>
-                  <li>Completar <code>[nombre y apellido]</code> y <code>[correo]</code> reales.</li>
                   <li>Revisar si hace falta un mecanismo de aviso por correo ante cambios de versión legal.</li>
                 </ul>
               </div>

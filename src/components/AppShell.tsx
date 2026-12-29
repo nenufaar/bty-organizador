@@ -5,6 +5,7 @@ import { ObjetivosView } from './ObjetivosView.tsx'
 import { TareasView } from './TareasView.tsx'
 import { PlataView } from './PlataView.tsx'
 import { CuentaView } from './CuentaView.tsx'
+import { aplicarTema, leerTemaGuardado, type Tema } from '../lib/theme.ts'
 
 export type Seccion = 'tareas' | 'objetivos' | 'plata' | 'cuenta'
 
@@ -22,6 +23,13 @@ export function AppShell({
   onOpenLegal,
 }: AppShellProps) {
   const [seccion, setSeccion] = useState<Seccion>('tareas')
+  const [tema, setTema] = useState<Tema>(() => leerTemaGuardado())
+
+  const handleToggleTema = () => {
+    const siguiente: Tema = tema === 'dark' ? 'light' : 'dark'
+    setTema(siguiente)
+    aplicarTema(siguiente)
+  }
 
   return (
     <div className="app-layout">
@@ -36,36 +44,55 @@ export function AppShell({
             <span className="brand-name">BTY</span>
           </div>
 
-          <nav className="nav-links" aria-label="Navegación principal">
+          <div className="topbar-right">
+            <nav className="nav-links" aria-label="Navegación principal">
+              <button
+                type="button"
+                className={`nav-btn ${seccion === 'tareas' ? 'active' : ''}`}
+                onClick={() => setSeccion('tareas')}
+              >
+                Tareas
+              </button>
+              <button
+                type="button"
+                className={`nav-btn ${seccion === 'objetivos' ? 'active' : ''}`}
+                onClick={() => setSeccion('objetivos')}
+              >
+                Objetivos
+              </button>
+              <button
+                type="button"
+                className={`nav-btn ${seccion === 'plata' ? 'active' : ''}`}
+                onClick={() => setSeccion('plata')}
+              >
+                Plata
+              </button>
+              <button
+                type="button"
+                className={`nav-btn ${seccion === 'cuenta' ? 'active' : ''}`}
+                onClick={() => setSeccion('cuenta')}
+              >
+                Mi cuenta
+              </button>
+            </nav>
+
             <button
               type="button"
-              className={`nav-btn ${seccion === 'tareas' ? 'active' : ''}`}
-              onClick={() => setSeccion('tareas')}
+              className="theme-toggle-btn"
+              onClick={handleToggleTema}
+              aria-label={
+                tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+              }
+              title={
+                tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+              }
             >
-              Tareas
+              <span aria-hidden="true">{tema === 'dark' ? '☀️' : '🌙'}</span>
+              <span className="theme-toggle-label">
+                {tema === 'dark' ? 'Claro' : 'Oscuro'}
+              </span>
             </button>
-            <button
-              type="button"
-              className={`nav-btn ${seccion === 'objetivos' ? 'active' : ''}`}
-              onClick={() => setSeccion('objetivos')}
-            >
-              Objetivos
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${seccion === 'plata' ? 'active' : ''}`}
-              onClick={() => setSeccion('plata')}
-            >
-              Plata
-            </button>
-            <button
-              type="button"
-              className={`nav-btn ${seccion === 'cuenta' ? 'active' : ''}`}
-              onClick={() => setSeccion('cuenta')}
-            >
-              Mi cuenta
-            </button>
-          </nav>
+          </div>
         </div>
       </header>
 
