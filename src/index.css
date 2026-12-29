@@ -601,24 +601,34 @@ input {
 }
 
 .theme-toggle-btn {
+  width: 38px;
+  height: 38px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   background: var(--bty-bg);
-  color: var(--bty-text);
+  color: var(--bty-blue-dark);
   border: 1px solid var(--bty-border);
   border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  padding: 0;
   cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, border-color 0.18s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
 }
 
 .theme-toggle-btn:hover {
   background: var(--bty-blue-soft);
   border-color: var(--bty-blue-soft-border);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.93);
+}
+
+.theme-icon {
+  animation: iconSpinIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-btn {
@@ -1382,6 +1392,202 @@ input {
   border-color: #4c94d8;
 }
 
+/* ---------- Animaciones y micro-interacciones ---------- */
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes itemEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes iconSpinIn {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+html,
+body,
+.topbar,
+.panel-card,
+.item-row,
+.summary-card,
+.money-form,
+.modal-card,
+.account-info > div {
+  transition: background-color 0.22s ease, border-color 0.22s ease,
+    color 0.22s ease, box-shadow 0.22s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-enter {
+  animation: viewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.login-greeting-row {
+  animation: viewEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.login-greeting-row.row-0 {
+  animation-delay: 0.04s;
+}
+
+.login-greeting-row.row-1 {
+  animation-delay: 0.12s;
+}
+
+.login-greeting-row.row-2 {
+  animation-delay: 0.2s;
+}
+
+.login-center {
+  animation: viewEnter 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.login-bottom-bar {
+  animation: backdropFadeIn 0.55s ease 0.22s both;
+}
+
+.modal-backdrop {
+  animation: backdropFadeIn 0.18s ease;
+}
+
+.modal-card {
+  animation: modalScaleIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.item-row {
+  animation: itemEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.item-row:hover {
+  border-color: var(--bty-blue-soft-border);
+  box-shadow: 0 4px 14px rgba(22, 35, 51, 0.06);
+  transform: translateY(-1px);
+}
+
+.item-row-editing:hover {
+  transform: none;
+}
+
+.check-circle.checked {
+  animation: checkPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(22, 35, 51, 0.08);
+}
+
+.account-info > div:hover {
+  transform: translateY(-1px);
+  border-color: var(--bty-blue-soft-border);
+}
+
+.history-group {
+  animation: viewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prefill-notice,
+.error-box,
+.success-box,
+.delete-confirm-box {
+  animation: itemEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-small:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled),
+.btn-small:active:not(:disabled),
+.tab-pill:active,
+.nav-btn:active,
+.check-circle:active,
+.corner-circle:active,
+.login-google-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.corner-circle:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.tab-pill {
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease, transform 0.12s ease;
+}
+
+.nav-btn {
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease, transform 0.12s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* ---------- Adaptación a celular ---------- */
 @media (max-width: 680px) {
   .login-canvas {
@@ -1406,10 +1612,6 @@ input {
 
   .topbar-inner {
     padding: 10px 16px;
-  }
-
-  .theme-toggle-label {
-    display: none;
   }
 
   .nav-links {

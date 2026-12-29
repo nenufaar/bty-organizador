@@ -84,30 +84,62 @@ export function AppShell({
                 tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
               }
               title={
-                tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+                tema === 'dark' ? 'Modo claro' : 'Modo oscuro'
               }
             >
-              <span aria-hidden="true">{tema === 'dark' ? '☀️' : '🌙'}</span>
-              <span className="theme-toggle-label">
-                {tema === 'dark' ? 'Claro' : 'Oscuro'}
-              </span>
+              {tema === 'dark' ? (
+                <svg
+                  key="sun"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="theme-icon"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg
+                  key="moon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="theme-icon"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
             </button>
           </div>
         </div>
       </header>
 
       <main className="app-main">
-        {seccion === 'tareas' && <TareasView userId={perfil.id} />}
-        {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
-        {seccion === 'plata' && <PlataView userId={perfil.id} />}
-        {seccion === 'cuenta' && (
-          <CuentaView
-            perfil={perfil}
-            onSignOut={onSignOut}
-            onAccountDeleted={onAccountDeleted}
-            onOpenLegal={onOpenLegal}
-          />
-        )}
+        <div key={seccion} className="view-enter">
+          {seccion === 'tareas' && <TareasView userId={perfil.id} />}
+          {seccion === 'objetivos' && <ObjetivosView userId={perfil.id} />}
+          {seccion === 'plata' && <PlataView userId={perfil.id} />}
+          {seccion === 'cuenta' && (
+            <CuentaView
+              perfil={perfil}
+              onSignOut={onSignOut}
+              onAccountDeleted={onAccountDeleted}
+              onOpenLegal={onOpenLegal}
+            />
+          )}
+        </div>
       </main>
     </div>
   )
