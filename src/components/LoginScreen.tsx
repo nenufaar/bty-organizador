@@ -100,7 +100,8 @@ export function LoginScreen({
           {modo === 'ingresar' ? 'Iniciar sesión' : 'Crear cuenta'}
         </h1>
         <p className="login-tagline">
-          Better Than Yesterday · Tu organizador personal
+          Better Than Yesterday · Organizador personal gratuito para objetivos,
+          tareas diarias y control manual de ingresos y egresos en pesos.
         </p>
 
         <div className="login-form-area">
@@ -278,21 +279,23 @@ export function LoginScreen({
         />
 
         <div className="login-legal-center">
-          <button
-            type="button"
+          <a
+            href="/privacidad"
+            target="_blank"
+            rel="noopener noreferrer"
             className="login-footer-link"
-            onClick={() => onOpenLegal('privacidad')}
           >
             Política de privacidad
-          </button>
+          </a>
           <span aria-hidden="true">·</span>
-          <button
-            type="button"
+          <a
+            href="/terminos"
+            target="_blank"
+            rel="noopener noreferrer"
             className="login-footer-link"
-            onClick={() => onOpenLegal('terminos')}
           >
             Términos de uso
-          </button>
+          </a>
         </div>
 
         <div className="login-corner-icons">
